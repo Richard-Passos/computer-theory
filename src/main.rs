@@ -24,9 +24,6 @@ fn main() {
                 Ok(word) => {
                     println!("  → Generated word: {word}");
                 }
-                Err(GenerationError::WordTooLong(size)) => {
-                    eprintln!("  → This generation attempt exceeded {size} characters.");
-                }
                 Err(GenerationError::InvalidTerminal(id)) => {
                     eprintln!("  → Invalid terminal '{id}'. A developer must fix it.")
                 }

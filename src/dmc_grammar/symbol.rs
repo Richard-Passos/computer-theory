@@ -8,17 +8,16 @@ pub enum DMCTerminal {
     Thrust = b'e',
     Launch = b'l',
     Roll = b'r',
-    Taunt = b't',
+    Taunt = b'p',
 }
 
 #[derive(Clone, Copy, PartialEq)]
 #[repr(u8)]
 pub enum DMCNonterminal {
-    Ground = INIT_SYMBOL.id() as u8,
-    AirWithOneAttack = b'A',
-    AirWithTwoAttacks = b'B',
-    AirWithThreeAttacks = b'C',
-    AirWithFourAttacks = b'D',
+    S = INIT_SYMBOL.id() as u8,
+    U = b'U',
+    W = b'W',
+    X = b'X',
 }
 
 impl DMCTerminal {
@@ -36,7 +35,7 @@ impl DMCTerminal {
             Terminal('e') => Ok(Self::Thrust),
             Terminal('l') => Ok(Self::Launch),
             Terminal('r') => Ok(Self::Roll),
-            Terminal('t') => Ok(Self::Taunt),
+            Terminal('p') => Ok(Self::Taunt),
             _ => Err(InvalidTerminal(terminal.id())),
         };
     }
@@ -53,11 +52,10 @@ impl DMCNonterminal {
 
     pub fn from(nonterminal: Nonterminal) -> Result<Self, InvalidNonterminal> {
         match nonterminal {
-            INIT_SYMBOL => Ok(Self::Ground),
-            Nonterminal('A') => Ok(Self::AirWithOneAttack),
-            Nonterminal('B') => Ok(Self::AirWithTwoAttacks),
-            Nonterminal('C') => Ok(Self::AirWithThreeAttacks),
-            Nonterminal('D') => Ok(Self::AirWithFourAttacks),
+            INIT_SYMBOL => Ok(Self::S),
+            Nonterminal('U') => Ok(Self::U),
+            Nonterminal('W') => Ok(Self::W),
+            Nonterminal('X') => Ok(Self::X),
             _ => Err(InvalidNonterminal(nonterminal.id())),
         }
     }

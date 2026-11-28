@@ -60,6 +60,10 @@ impl DMCCombatState {
 
     fn attack(&mut self) {
         self.attacks += 1;
+
+        if self.attacks == 4 {
+            self.descend();
+        }
     }
 
     fn reset_attacks(&mut self) {

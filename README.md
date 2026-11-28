@@ -98,11 +98,10 @@ cargo run
 </p>
 
 ```text
-S → aS | rS | pS | lAS | lA | aaaa | e
-A → e | aB | lAA
-B → e | aC | lAA
-C → e | aD | lAA
-D → e | a  | lAA
+S → aS | rS | pS | eS | lUS | lU | lWS | lW | aaaa | e
+U → e | aU | lUU | lWU
+W → aaaa | aW | lUW | lWX
+X → lUW | lWX
 ```
 
 <h3>Terminals</h3>
@@ -158,27 +157,22 @@ D → e | a  | lAA
         <tr>
             <td><code>S</code></td>
             <td>Ground</td>
-            <td>The start symbol. It generates a combo beginning on the ground.</td>
+            <td>Generates a nonempty combo that starts and ends on the ground. After landing, Dante can continue the combo or end it.</td>
         </tr>
         <tr>
-            <td><code>A</code></td>
-            <td>Air with one attack</td>
-            <td>Begin a one-level descent. Dante can descend immediately with e or start a four-hit streak with a.</td>
+            <td><code>U</code></td>
+            <td>Air, ending with a thrust</td>
+            <td>Dante can attack or launch again before closing the current level with a thrust (<code>e</code>).</td>
         </tr>
         <tr>
-            <td><code>B</code></td>
-            <td>Air with two attacks</td>
-            <td>Continue the descent after one hit. Three more consecutive hits will lower Dante one level.</td>
+            <td><code>W</code></td>
+            <td>Air, ending with an attack streak</td>
+            <td>Four or more consecutive attacks (<code>a</code>) close the current level. The entire streak counts as one descent.</td>
         </tr>
         <tr>
-            <td><code>C</code></td>
-            <td>Air with three attacks</td>
-            <td>Continue the descent after two hits. Two more consecutive hits will lower Dante one level.</td>
-        </tr>
-        <tr>
-            <td><code>D</code></td>
-            <td>Air with four attacks</td>
-            <td>Complete the descent with one more a, the fourth hit in the streak.</td>
+            <td><code>X</code></td>
+            <td>Air, after an inner level closes</td>
+            <td>After a streak closes an inner level, Dante must launch again (<code>l</code>) to keep the inner and outer attack streaks separate.</td>
         </tr>
     </tbody>
 </table>
@@ -250,7 +244,7 @@ D → e | a  | lAA
         <code>Random generation.</code> The generator starts at <code>S</code> nonterminal symbol and randomly chooses a production for each nonterminal until only terminals remain.
     </li>
     <li>
-        <code>Word length limit.</code> The generator stops and prints a message when a word reaches its maximum length, so the word cannot grow indefinitely.
+        <code>Word length limit.</code> When a word reaches its maximum length, the generator randomly selects a terminal-only production if one is available, so it always finish.
     </li>
     <li>
         <code>Configurable attempt count.</code> Choose how many generation attempts to run in one session and read the results in the terminal.

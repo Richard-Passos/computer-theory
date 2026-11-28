@@ -7,9 +7,7 @@ use crate::grammar::{Grammar, InvalidNonterminal, InvalidTerminal};
 use crate::production::Production;
 use crate::symbol::{Nonterminal, Terminal};
 
-use DMCNonterminal::{
-    AirWithFourAttacks, AirWithOneAttack, AirWithThreeAttacks, AirWithTwoAttacks, Ground,
-};
+use DMCNonterminal::{S, U, W, X};
 use DMCTerminal::{Attack, Launch, Roll, Taunt, Thrust};
 
 /**
@@ -19,27 +17,30 @@ use DMCTerminal::{Attack, Launch, Roll, Taunt, Thrust};
  *
  * Devil May Cry Grammar:
  * ```text
- *  S → aS | rS | pS | lAS | lA | aaaa | e
- *  A → e | aB | lAA
- *  B → e | aC | lAA
- *  C → e | aD | lAA
- *  D → e | a  | lAA
+ *  S → aS | rS | pS | eS | lUS | lU | lWS | lW | aaaa | e
+ *  U → e | aU | lUU | lWU
+ *  W → aaaa | aW | lUW | lWX
+ *  X → lUW | lWX
  *
  *  a = Attack
  *  e = Thrust
  *  l = Launch
  *  r = Roll
  *  p = Taunt
- *
- *  S = Ground
- *  A = AirWithOneAttack
- *  B = AirWithTwoAttacks
- *  C = AirWithThreeAttacks
- *  D = AirWithFourAttacks
  * ```
  */
+
 pub struct DMCGrammar {
     state: DMCCombatState,
+}
+
+macro_rules! production {
+    ($symbol:expr; $count:expr) => {
+        Production::new(vec![($symbol.symbol()); $count])
+    };
+    ($($symbol:expr),* $(,)?) => {
+        Production::new(vec![$(($symbol.symbol())),*])
+    };
 }
 
 impl Grammar for DMCGrammar {
@@ -71,13 +72,37 @@ impl Grammar for DMCGrammar {
     fn productions(&self, nonterminal: Nonterminal) -> Result<Vec<Production>, InvalidNonterminal> {
         let nonterminal = DMCNonterminal::from(nonterminal)?;
 
-        return match nonterminal {
-            Ground => Ok(self.ground_productions()),
-            AirWithOneAttack => Ok(self.aerial_productions(Some(AirWithTwoAttacks))),
-            AirWithTwoAttacks => Ok(self.aerial_productions(Some(AirWithThreeAttacks))),
-            AirWithThreeAttacks => Ok(self.aerial_productions(Some(AirWithFourAttacks))),
-            AirWithFourAttacks => Ok(self.aerial_productions(None)),
-        };
+        return Ok(match nonterminal {
+            /* S → aS | rS | pS | eS | lUS | lU | lWS | lW | aaaa | e */
+            S => vec![
+                production![Attack, S],
+                production![Roll, S],
+                production![Taunt, S],
+                production![Thrust, S],
+                production![Launch, U, S],
+                production![Launch, U],
+                production![Launch, W, S],
+                production![Launch, W],
+                production![Attack; 4],
+                production![Thrust],
+            ],
+            /* U → e | aU | lUU | lWU */
+            U => vec![
+                production![Thrust],
+                production![Attack, U],
+                production![Launch, U, U],
+                production![Launch, W, U],
+            ],
+            /* W → aaaa | aW | lUW | lWX */
+            W => vec![
+                production![Attack; 4],
+                production![Attack, W],
+                production![Launch, U, W],
+                production![Launch, W, X],
+            ],
+            /* X → lUW | lWX */
+            X => vec![production![Launch, U, W], production![Launch, W, X]],
+        });
     }
 }
 
@@ -90,38 +115,5 @@ impl DMCGrammar {
 
     pub fn from(state: DMCCombatState) -> Self {
         return Self { state };
-    }
-
-    fn ground_productions(&self) -> Vec<Production> {
-        return vec![
-            Production::new(vec![Attack.symbol(), Ground.symbol()]),
-            Production::new(vec![Roll.symbol(), Ground.symbol()]),
-            Production::new(vec![Taunt.symbol(), Ground.symbol()]),
-            Production::new(vec![
-                Launch.symbol(),
-                AirWithOneAttack.symbol(),
-                Ground.symbol(),
-            ]),
-            Production::new(vec![Launch.symbol(), AirWithOneAttack.symbol()]),
-            Production::new(vec![Attack.symbol(); 4]),
-            Production::new(vec![Thrust.symbol()]),
-        ];
-    }
-
-    fn aerial_productions(&self, next_state: Option<DMCNonterminal>) -> Vec<Production> {
-        let attack_symbols = match next_state {
-            Some(state) => vec![Attack.symbol(), state.symbol()],
-            None => vec![Attack.symbol()],
-        };
-
-        vec![
-            Production::new(vec![Thrust.symbol()]),
-            Production::new(attack_symbols),
-            Production::new(vec![
-                Launch.symbol(),
-                AirWithOneAttack.symbol(),
-                AirWithOneAttack.symbol(),
-            ]),
-        ]
     }
 }
